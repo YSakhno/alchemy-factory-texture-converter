@@ -1,0 +1,41 @@
+### Eclipse ###
+.metadata/
+.settings/
+bin/
+.checkstyle
+.classpath
+.loadpath
+.project
+*.launch
+!**/src/**/bin/
+
+### Intellij ###
+.idea/
+out/
+*.iml
+*.ipr
+*.iws
+!**/src/**/out/
+
+### SublimeText + TextMate ###
+*.sublime-workspace
+*.sublime-project
+*.tmproj
+*.tmproject
+
+### Vim ###
+*.sw[op]
+
+### Mac OSX + Windows ###
+$RECYCLE.BIN/
+.DS_Store
+[Dd]esktop.ini
+Thumbs.db
+*.lnk
+
+### Pyhton ###
+/.venv/
+__pycache__/
+
+### Project-specific ###
+/tmp/
