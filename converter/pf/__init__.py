@@ -1,0 +1,30 @@
+from enum import Enum
+
+from . import b8g8r8a8, dxt5
+
+
+class PixelFormat(Enum):
+    B8G8R8A8 = 'B8G8R8A8'
+    DXT5 = 'DXT5'
+
+    def __init__(self, label):
+        self.label = label
+        identifier = f'PF_{label}'.encode('utf-8') + b'\x00'
+        self.signature = bytes(len(identifier).to_bytes(4, 'little') + identifier)
+
+    @property
+    def converter(self):
+        # noinspection PyProtectedMember
+        return PixelFormat._converters[self]
+
+    def __str__(self):
+        return f'PF_{self.label}'
+
+    def __repr__(self):
+        return f'{self.__class__.__name__}.{self.label}'
+
+
+PixelFormat._converters = {
+    PixelFormat.B8G8R8A8: b8g8r8a8.convert,
+    PixelFormat.DXT5: dxt5.convert,
+}
