@@ -9,7 +9,7 @@ class DataReaderError(Exception):
 class DataReader:
     """A class to read binary data from a byte array with the internally maintained reading position."""
 
-    def __init__(self, data: bytes):
+    def __init__(self, data: bytes = bytes()):
         self._data = data
         self._offset = 0
 

@@ -11,11 +11,12 @@ from .utils import print_message
 DIM_OFFSET = -struct.calcsize('<iii')
 
 
-def extract_mip_level(reader, level_idx, expected_width, expected_height, out_path, pixel_format):
+def extract_mip_level(reader, bulk_reader, level_idx, expected_width, expected_height, out_path, pixel_format):
     """
     Extracts a specific mipmap level from the data and saves it as a PNG.
 
-    :param reader: The DataReader instance.
+    :param reader: The DataReader instance for the main asset file.
+    :param bulk_reader: The DataReader instance for the bulk data (sidecar) file.
     :param level_idx: Index of the mipmap level to extract.
     :param expected_width: Expected width of this mipmap level.
     :param expected_height: Expected height of this mipmap level.
@@ -31,8 +32,10 @@ def extract_mip_level(reader, level_idx, expected_width, expected_height, out_pa
     if stored_level_idx != level_idx:
         return f"Level index mismatch: expected {level_idx}, got {stored_level_idx}"
 
+    # Determine which reader to use for pixel data
+    chosen_reader = bulk_reader if bulk_reader.tell() < len(bulk_reader) else reader
     try:
-        pixels = pixel_format.converter(reader, expected_width, expected_height)
+        pixels = pixel_format.converter(chosen_reader, expected_width, expected_height)
     except DataReaderError as e:
         return str(e)
 
@@ -58,6 +61,9 @@ def convert_texture(uasset_path, out_dir):
     :param out_dir: Directory where the converted PNGs will be saved.
     """
     reader = DataReader.load_from_file(uasset_path)
+
+    bulk_path = os.path.splitext(uasset_path)[0] + '.ubulk'
+    bulk_reader = DataReader.load_from_file(bulk_path) if os.path.exists(bulk_path) else DataReader()
 
     # Find pixel format in data
     for pf in PixelFormat:
@@ -110,7 +116,7 @@ def convert_texture(uasset_path, out_dir):
 
         out_path = os.path.join(out_dir, f"{name}{suffix}.png")
 
-        error = extract_mip_level(reader, i, curr_width, curr_height, out_path, pixel_format)
+        error = extract_mip_level(reader, bulk_reader, i, curr_width, curr_height, out_path, pixel_format)
         if error:
             print_message(f"Error processing level {i} for {uasset_path}: {error}")
             return False
